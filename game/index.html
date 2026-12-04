@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vowel Thief — steal the word back</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app">
+  <header class="masthead">
+    <h1>VOWEL THIEF</h1>
+    <p class="tagline">The thief stole the vowels. Steal the word back.</p>
+  </header>
+
+  <!-- START SCREEN: rules, controls, twist -->
+  <section id="screen-start" class="screen">
+    <div class="panel howto">
+      <h2>HOW TO PLAY</h2>
+      <ol class="rules">
+        <li>The thief shows you a word with its <strong>vowels stolen</strong>. Every consonant is free &mdash; you see them all.</li>
+        <li><strong>Guess a vowel</strong> (click a vowel or press A / E / I / O / U). Right: it appears. Wrong: &minus;5 points. Every vowel you reveal costs 5 points &mdash; the thief&rsquo;s fee.</li>
+        <li><strong>Or guess the whole word</strong>: type it and press Enter. Right: the round is yours. Wrong: &minus;15 points.</li>
+        <li>Guess the word with <strong>no vowels revealed</strong> and you pull a <strong>CLEAN STEAL</strong>: +50 bonus.</li>
+        <li><strong>5 rounds, 60 seconds each.</strong> Win a round for 100 points + 1 point per second left on the clock.</li>
+      </ol>
+      <div class="twist">THE TWIST: in most word games vowels are free. Here the thief <em>charges</em> you for every vowel &mdash; the fewer you buy, the bigger your score.</div>
+      <div class="controls">CONTROLS &mdash; keyboard: letters A&ndash;Z to guess, Enter to submit the word &bull; mouse: click the vowel buttons and the Guess button.</div>
+      <button id="btn-start" class="big-btn">START &mdash; STEAL IT BACK</button>
+      <p class="fine">5 rounds &bull; 60 seconds a round &bull; no network, no install, keyboard + mouse</p>
+    </div>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section id="screen-play" class="screen hidden">
+    <div class="hud">
+      <div class="hud-box">ROUND <span id="hud-round">1/5</span></div>
+      <div class="hud-box score-box">SCORE <span id="hud-score">0</span></div>
+      <div class="hud-box">TIME <span id="hud-time">60</span>s</div>
+    </div>
+    <div id="timer-bar"><div id="timer-fill"></div></div>
+
+    <div class="clue-box">
+      <div id="clue-cat" class="clue-cat">THINGS</div>
+      <div id="clue-text" class="clue-text">A machine that thinks in ones and zeros.</div>
+    </div>
+
+    <div id="word-tiles" class="tiles" aria-label="word"></div>
+
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+
+    <div class="vowel-row" id="vowel-row">
+      <button class="vowel-btn" data-vowel="A">A</button>
+      <button class="vowel-btn" data-vowel="E">E</button>
+      <button class="vowel-btn" data-vowel="I">I</button>
+      <button class="vowel-btn" data-vowel="O">O</button>
+      <button class="vowel-btn" data-vowel="U">U</button>
+      <span class="vowel-price">each reveal &minus;5 pts</span>
+    </div>
+
+    <div class="guess-row">
+      <input id="guess-input" type="text" maxlength="12" placeholder="Type the whole word…" autocomplete="off" spellcheck="false">
+      <button id="btn-guess" class="big-btn small">GUESS WORD</button>
+    </div>
+    <p class="hint">Type a vowel key (A E I O U) to reveal it &bull; or click the word box, type the word, press Enter. A word guessed with no vowels revealed is a CLEAN STEAL (+50).</p>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="screen-end" class="screen hidden">
+    <div class="panel end-panel">
+      <h2 id="end-title">CASE CLOSED</h2>
+      <div class="final-score"><span id="end-score">0</span><span class="final-label">POINTS</span></div>
+      <div id="end-stats" class="end-stats"></div>
+      <div id="end-words" class="end-words"></div>
+      <button id="btn-again" class="big-btn">PLAY AGAIN</button>
+      <p class="fine">Vowel Thief &mdash; consonants are free, vowels cost. The fewer you buy, the bigger your score.</p>
+    </div>
+  </section>
+
+  <footer class="foot">Vowel Thief &middot; a tiny original word game &middot; runs offline in your browser</footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
