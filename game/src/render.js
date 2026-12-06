@@ -1,8 +1,23 @@
 // Vowel Thief — rendering: screens, word tiles, HUD, feedback, end screen.
 // One job: turn game state into what the player sees. Rules live in game.js.
-import { ROUNDS_PER_GAME, visibleTiles, roundsWon, cleanSteals } from "./game.js";
+import {
+  ROUNDS_PER_GAME,
+  ROUND_SECONDS,
+  RANSOM_TIME_COST,
+  RANSOM_TIME_SECONDS,
+  FIFTY_FIFTY_COST,
+  visibleTiles,
+  roundsWon,
+  cleanSteals,
+} from "./game.js";
 
 const $ = (id) => document.getElementById(id);
+
+/** Streak multiplier as the player sees it: x1, x1.25, x1.5 … */
+function streakLabel(game) {
+  const mult = 1 + 0.25 * game.streak;
+  return `x${Number.isInteger(mult) ? mult : mult.toFixed(2)}`;
+}
 
 function showScreen(name) {
   for (const screen of ["screen-start", "screen-play", "screen-end"]) {
@@ -22,11 +37,28 @@ function renderTiles(game) {
   }
 }
 
-/** Enable only the vowels the player has not tried yet. */
+/** Enable only the vowels the player has not tried yet (or ruled out). */
 function renderVowelButtons(game) {
   for (const btn of document.querySelectorAll(".vowel-btn")) {
-    btn.disabled = game.phase !== "play" || game.guessedVowels.has(btn.dataset.vowel);
+    const v = btn.dataset.vowel;
+    btn.disabled =
+      game.phase !== "play" || game.guessedVowels.has(v) || game.eliminated.has(v);
+    btn.classList.toggle("eliminated", game.eliminated.has(v));
   }
+}
+
+/** Enable the thief's deals only while they are still unused this round. */
+function renderDeals(game) {
+  const ransom = $("btn-ransom");
+  const fifty = $("btn-fifty");
+  ransom.disabled = game.phase !== "play" || game.ransomUsed;
+  fifty.disabled = game.phase !== "play" || game.fiftyUsed;
+  ransom.textContent = game.ransomUsed
+    ? "RANSOM USED"
+    : `RANSOM +${RANSOM_TIME_SECONDS}s (−${RANSOM_TIME_COST} pts)`;
+  fifty.textContent = game.fiftyUsed
+    ? "50-50 USED"
+    : `50-50 RULE OUT 2 VOWELS (−${FIFTY_FIFTY_COST} pts)`;
 }
 
 /** Render the whole play screen from the current state. */
@@ -34,14 +66,16 @@ export function renderPlay(game) {
   showScreen("play");
   $("hud-round").textContent = `${game.round}/${ROUNDS_PER_GAME}`;
   $("hud-score").textContent = String(game.score);
-  $("hud-time").textContent = String(game.timeLeft);
+  $("hud-streak").textContent = streakLabel(game);
+  $("hud-time").textContent = `${game.timeLeft}/${game.roundSeconds || ROUND_SECONDS}`;
   const fill = $("timer-fill");
-  fill.style.width = `${(game.timeLeft / 60) * 100}%`;
+  fill.style.width = `${(game.timeLeft / (game.roundSeconds || ROUND_SECONDS)) * 100}%`;
   fill.classList.toggle("low", game.timeLeft <= 10);
   $("clue-cat").textContent = game.word.cat;
   $("clue-text").textContent = game.word.clue;
   renderTiles(game);
   renderVowelButtons(game);
+  renderDeals(game);
   const feedback = $("feedback");
   feedback.textContent = game.message;
   feedback.className = `feedback ${game.messageKind}`;
@@ -60,6 +94,7 @@ export function renderEnd(game) {
   $("end-stats").innerHTML = [
     ["ROUNDS WON", `${won}/${ROUNDS_PER_GAME}`],
     ["CLEAN STEALS", String(cleans)],
+    ["BEST STREAK", `x${game.bestStreak}`],
     ["BEST ROUND", `${Math.max(0, ...game.results.map((r) => r.points))} pts`],
   ]
     .map(([label, value]) => `<div class="stat">${label}<b>${value}</b></div>`)

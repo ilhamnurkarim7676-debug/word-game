@@ -43,5 +43,8 @@ const dossier = buildDossier(outputDir, {
   game_max_bytes: 50331648,
 });
 writeFileSync(join(outputDir, "dossier.json"), dossier);
+// Written, not copied: give it the same world-readable mode as the copies,
+// whatever the container's umask is — the scorer reads /output as another user.
+chmodSync(join(outputDir, "dossier.json"), 0o644);
 
 console.log(`handed in ${outputDir}: game/ + screenshots/ + dossier.json (${dossier.length} bytes)`);

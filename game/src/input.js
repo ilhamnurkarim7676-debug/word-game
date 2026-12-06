@@ -31,6 +31,14 @@ export function bindInput(ctrl, render, shakeTiles) {
 
   document.getElementById("btn-guess").addEventListener("click", submitWord);
 
+  document.getElementById("btn-ransom").addEventListener("click", () => {
+    if (ctrl.ransomTime().ok) render(ctrl.game);
+  });
+
+  document.getElementById("btn-fifty").addEventListener("click", () => {
+    if (ctrl.fiftyFifty().ok) render(ctrl.game);
+  });
+
   for (const btn of document.querySelectorAll(".vowel-btn")) {
     btn.addEventListener("click", () => {
       const result = ctrl.revealVowel(btn.dataset.vowel);
@@ -50,6 +58,14 @@ export function bindInput(ctrl, render, shakeTiles) {
       return;
     }
     if (document.activeElement === guessInput) return;
+    if (key === "R") {
+      if (ctrl.ransomTime().ok) render(ctrl.game);
+      return;
+    }
+    if (key === "F") {
+      if (ctrl.fiftyFifty().ok) render(ctrl.game);
+      return;
+    }
     if (key.length === 1 && isVowel(key)) {
       const result = ctrl.revealVowel(key);
       if (!result.ok) return;

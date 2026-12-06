@@ -16,18 +16,34 @@
   <!-- START SCREEN: rules, controls, twist -->
   <section id="screen-start" class="screen">
     <div class="panel howto">
+      <!-- Vinny the vowel thief, the game's mascot (inline SVG, no network). -->
+      <svg class="mascot" viewBox="0 0 220 150" role="img" aria-label="Vinny the vowel thief with a sack of stolen vowels">
+        <ellipse cx="110" cy="138" rx="62" ry="9" fill="#0a1120"/>
+        <path d="M62 138 q0 -34 48 -34 q48 0 48 34 z" fill="#2b3a63"/>
+        <path d="M66 122 h88 M76 108 h68 M88 94 h44" stroke="#f5c542" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="110" cy="72" r="34" fill="#f2c89b"/>
+        <path d="M76 66 q34 -30 68 0 l-4 -18 q-30 -16 -60 0 z" fill="#1b2740"/>
+        <path d="M78 62 h64 a10 10 0 0 1 10 10 v4 h-84 v-4 a10 10 0 0 1 10 -10 z" fill="#141d33"/>
+        <circle cx="97" cy="74" r="5" fill="#141d33"/>
+        <circle cx="123" cy="74" r="5" fill="#141d33"/>
+        <path d="M96 88 q14 10 28 0" stroke="#7a3b1e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M168 108 q26 -6 22 14 q-3 16 -24 14 q-14 -2 -12 -16 q1 -10 14 -12z" fill="#8a6d3b"/>
+        <path d="M178 106 q4 -8 12 -6" stroke="#d9c08a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <text x="172" y="128" font-size="15" font-weight="800" fill="#f5c542" text-anchor="middle">AEIOU</text>
+      </svg>
       <h2>HOW TO PLAY</h2>
       <ol class="rules">
         <li>The thief shows you a word with its <strong>vowels stolen</strong>. Every consonant is free &mdash; you see them all.</li>
-        <li><strong>Guess a vowel</strong> (click a vowel or press A / E / I / O / U). Right: it appears. Wrong: &minus;5 points. Every vowel you reveal costs 5 points &mdash; the thief&rsquo;s fee.</li>
+        <li><strong>Guess a vowel</strong> (click a vowel or press A / E / I / O / U). Right: it appears. Wrong: &minus;5 points. Every vowel you reveal costs 5 points &mdash; the thief&rsquo;s fee, taken from your round winnings.</li>
         <li><strong>Or guess the whole word</strong>: type it and press Enter. Right: the round is yours. Wrong: &minus;15 points.</li>
         <li>Guess the word with <strong>no vowels revealed</strong> and you pull a <strong>CLEAN STEAL</strong>: +50 bonus.</li>
-        <li><strong>5 rounds, 60 seconds each.</strong> Win a round for 100 points + 1 point per second left on the clock.</li>
+        <li><strong>Thief&rsquo;s deals, once a round each:</strong> RANSOM buys +20 seconds for 20 pts; 50-50 rules out two wrong vowels for 10 pts.</li>
+        <li><strong>5 rounds, and the heat rises:</strong> 60s, then 55s, 50s, 45s, 40s. Win a round for 100 points + 1 point per second left &mdash; and every win in a row adds +25% to the next round&rsquo;s winnings.</li>
       </ol>
       <div class="twist">THE TWIST: in most word games vowels are free. Here the thief <em>charges</em> you for every vowel &mdash; the fewer you buy, the bigger your score.</div>
-      <div class="controls">CONTROLS &mdash; keyboard: letters A&ndash;Z to guess, Enter to submit the word &bull; mouse: click the vowel buttons and the Guess button.</div>
+      <div class="controls">CONTROLS &mdash; keyboard: vowel keys A E I O U to reveal a vowel, R for ransom, F for 50-50; type the word in the box, Enter to submit &bull; mouse: click the vowel buttons, the deals and the Guess button.</div>
       <button id="btn-start" class="big-btn">START &mdash; STEAL IT BACK</button>
-      <p class="fine">5 rounds &bull; 60 seconds a round &bull; no network, no install, keyboard + mouse</p>
+      <p class="fine">5 rounds &bull; clock shrinks 60s &rarr; 40s &bull; win streaks multiply points &bull; 201 words &bull; no network, no install, keyboard + mouse</p>
     </div>
   </section>
 
@@ -36,7 +52,8 @@
     <div class="hud">
       <div class="hud-box">ROUND <span id="hud-round">1/5</span></div>
       <div class="hud-box score-box">SCORE <span id="hud-score">0</span></div>
-      <div class="hud-box">TIME <span id="hud-time">60</span>s</div>
+      <div class="hud-box streak-box">STREAK <span id="hud-streak">x1</span></div>
+      <div class="hud-box">TIME <span id="hud-time">60/60</span>s</div>
     </div>
     <div id="timer-bar"><div id="timer-fill"></div></div>
 
@@ -55,14 +72,20 @@
       <button class="vowel-btn" data-vowel="I">I</button>
       <button class="vowel-btn" data-vowel="O">O</button>
       <button class="vowel-btn" data-vowel="U">U</button>
-      <span class="vowel-price">each reveal &minus;5 pts</span>
+      <span class="vowel-price">each reveal &minus;5 pts off round winnings</span>
+    </div>
+
+    <div class="deals-row" id="deals-row">
+      <span class="deals-label">THIEF&rsquo;S DEALS &mdash; once a round:</span>
+      <button id="btn-ransom" class="deal-btn">RANSOM +20s (&minus;20 pts)</button>
+      <button id="btn-fifty" class="deal-btn">50-50 RULE OUT 2 VOWELS (&minus;10 pts)</button>
     </div>
 
     <div class="guess-row">
       <input id="guess-input" type="text" maxlength="12" placeholder="Type the whole word…" autocomplete="off" spellcheck="false">
       <button id="btn-guess" class="big-btn small">GUESS WORD</button>
     </div>
-    <p class="hint">Type a vowel key (A E I O U) to reveal it &bull; or click the word box, type the word, press Enter. A word guessed with no vowels revealed is a CLEAN STEAL (+50).</p>
+    <p class="hint">Type a vowel key (A E I O U) to reveal it &bull; R = ransom time, F = 50-50 &bull; or click the word box, type the word, press Enter. A word guessed with no vowels revealed is a CLEAN STEAL (+50). Win streaks multiply your round points: x1.25, x1.5, x1.75&hellip;</p>
   </section>
 
   <!-- END SCREEN -->
